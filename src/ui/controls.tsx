@@ -1,4 +1,4 @@
-import { useState, type ComponentProps, type ReactNode } from 'react'
+import { useLayoutEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react'
 import { MinusIcon, PlusIcon } from './icons'
 
 const BUTTON_STYLES = {
@@ -90,9 +90,16 @@ export function NumberStepper({
   big?: boolean
 }) {
   const [draft, setDraft] = useState<string | null>(null)
+  // Saving takes a few milliseconds to come back as `value`. Counting from here
+  // means very fast taps still add up.
+  const latest = useRef(value)
+  useLayoutEffect(() => {
+    latest.current = value
+  }, [value])
   const bump = (by: number) => {
     setDraft(null)
-    onChange(roundTo(Math.max(min, (value ?? 0) + by)))
+    latest.current = roundTo(Math.max(min, (latest.current ?? 0) + by))
+    onChange(latest.current)
   }
   const height = big ? 'h-16' : 'h-12'
   const width = big ? 'w-22' : 'w-12'
@@ -112,8 +119,7 @@ export function NumberStepper({
           aria-label={label}
           placeholder="–"
           // Sized to its text, so the unit sits right beside the number.
-          style={{ width: `${Math.max(2, (draft ?? String(value ?? '')).length) + 0.5}ch` }}
-          className={`h-full min-w-0 bg-transparent text-right font-bold tabular-nums outline-none placeholder:text-muted ${big ? 'text-4xl' : 'text-lg'}`}
+          className={`field-sizing-content h-full max-w-full min-w-[1ch] bg-transparent text-center font-bold tabular-nums outline-none placeholder:text-muted ${big ? 'text-4xl' : 'text-lg'}`}
           value={draft ?? value ?? ''}
           onFocus={(e) => {
             const input = e.currentTarget

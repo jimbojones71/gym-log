@@ -55,3 +55,14 @@
 @utility pt-safe {
   padding-top: env(safe-area-inset-top);
 }
+
+@keyframes appear {
+  from {
+    visibility: hidden;
+  }
+}
+
+/* Hidden for the first moment, so it never flashes up between two screens. */
+@utility appear-late {
+  animation: appear 0.4s step-end;
+}
