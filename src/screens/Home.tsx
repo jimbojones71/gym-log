@@ -1,11 +1,13 @@
 import { useState } from 'react'
 import { useData } from '../data'
 import { startWorkout } from '../db/activeWorkout'
-import type { ActiveWorkout } from '../db/types'
-import { formatDate, formatDaysAgo, plural } from '../logic/format'
+import type { ActiveWorkout, RestTimer } from '../db/types'
+import { formatClock, formatDate, formatDaysAgo, plural } from '../logic/format'
 import { lastDone, leastRecentFirst } from '../logic/routines'
+import { isOver, remainingSeconds } from '../logic/timer'
 import { countSets } from '../logic/workout'
 import { navigate } from '../router'
+import { useNow } from '../timers'
 import { Button } from '../ui/controls'
 import { Screen } from '../ui/Screen'
 import { dismissToast } from '../ui/toast'
@@ -86,7 +88,14 @@ function ResumeBar({ active }: { active: ActiveWorkout }) {
       <span>Resume workout</span>
       <span className="max-w-full truncate text-base font-semibold">
         {active.routineName}, {done} of {plural(total, 'set')} done
+        {active.rest && <RestLeft rest={active.rest} />}
       </span>
     </Button>
   )
+}
+
+function RestLeft({ rest }: { rest: RestTimer }) {
+  const now = useNow()
+  if (isOver(rest.endTime, now)) return ', rest over'
+  return `, rest ${formatClock(remainingSeconds(rest.endTime, now))}`
 }

@@ -19,6 +19,7 @@ import {
   removeEntry,
   removeSet,
   reopenSet,
+  startHold,
   whatNext,
 } from '../logic/workout'
 import { back, goHome, navigate } from '../router'
@@ -26,6 +27,7 @@ import { Button, NumberStepper, TextField } from '../ui/controls'
 import { Screen } from '../ui/Screen'
 import { showToast, ToastHost } from '../ui/toast'
 import { ExercisePicker } from './ExercisePicker'
+import { HoldPanel, RestBar } from './TimerPanels'
 
 export function WorkoutScreen() {
   const { active } = useData()
@@ -103,7 +105,8 @@ function ActiveWorkoutScreen({ active }: { active: ActiveWorkout }) {
       </main>
       <div className="relative border-t border-line bg-black">
         <ToastHost />
-        <SetPanel active={active} />
+        {active.rest && <RestBar rest={active.rest} />}
+        {active.hold ? <HoldPanel active={active} hold={active.hold} /> : <SetPanel active={active} />}
       </div>
     </div>
   )
@@ -339,6 +342,23 @@ function SetPanel({ active }: { active: ActiveWorkout }) {
           </Button>
           <Button look="go" className="min-h-18 flex-2 text-xl font-bold" onClick={() => (next ? select(next) : finish())}>
             {next ? 'Next set' : 'Finish workout'}
+          </Button>
+        </div>
+      ) : type === 'hold' ? (
+        <div className="flex gap-3">
+          <Button look="outline" className="min-h-18 flex-1 text-lg" onClick={done}>
+            Done
+          </Button>
+          <Button
+            look="go"
+            className="min-h-18 flex-2 text-2xl font-bold"
+            disabled={!set.seconds}
+            onClick={() => {
+              tick()
+              void changeActive((w) => startHold(w, at, Date.now()))
+            }}
+          >
+            Start {set.seconds}s
           </Button>
         </div>
       ) : (

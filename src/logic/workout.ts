@@ -11,7 +11,7 @@ import type {
   Workout,
 } from '../db/types'
 import { lastTimeFor } from './lastTime'
-import { isOver, startRest } from './timer'
+import { isOver, remainingMs, startRest } from './timer'
 
 // The rules for a workout in progress. These functions change the workout they
 // are given and touch nothing else; db/activeWorkout.ts runs them inside a
@@ -237,18 +237,32 @@ export function startHold(workout: ActiveWorkout, at: SetPointer, now: number) {
   workout.rest = null
 }
 
-/** Logs the hold as done, with the seconds actually held if it was cut short. */
-export function finishHold(
+function finishHold(workout: ActiveWorkout, now: number, restSeconds: number) {
+  const { hold } = workout
+  if (!hold) return
+  workout.hold = null
+  completeSet(workout, hold, now, restSeconds)
+}
+
+/**
+ * Ends a hold before its time and logs the seconds actually held. On the first
+ * side that becomes the target for the second, so one number fits both.
+ */
+export function stopHold(
   workout: ActiveWorkout,
   now: number,
   restSeconds: number,
-  heldSeconds?: number,
+  perSide: boolean,
 ) {
   const { hold } = workout
-  if (!hold) return
-  if (heldSeconds !== undefined) editSet(workout, hold, { seconds: heldSeconds })
-  workout.hold = null
-  completeSet(workout, hold, now, restSeconds)
+  if (!hold?.endTime) return
+  const held = Math.max(1, Math.round((hold.durationMs - remainingMs(hold.endTime, now)) / 1000))
+  editSet(workout, hold, { seconds: held })
+  if (perSide && hold.side === 1) {
+    workout.hold = { ...hold, durationMs: held * 1000, endTime: null }
+  } else {
+    finishHold(workout, now, restSeconds)
+  }
 }
 
 /**

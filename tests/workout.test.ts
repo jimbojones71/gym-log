@@ -9,12 +9,12 @@ import {
   DEFAULT_REPS,
   editSet,
   expireTimers,
-  finishHold,
   findSet,
   removeEntry,
   removeSet,
   reopenSet,
   startHold,
+  stopHold,
   toHistory,
 } from '../src/logic/workout'
 
@@ -207,7 +207,18 @@ test('a per-side hold runs once for each side before it is logged', () => {
 test('stopping a hold early logs the seconds held', () => {
   const w = start(['plank'])
   startHold(w, w.current!, NOW)
-  finishHold(w, NOW + 21_000, 90, 21)
+  stopHold(w, NOW + 21_000, 90, false)
+  expect(w.entries[0]!.sets[0]).toMatchObject({ done: true, seconds: 21 })
+})
+
+test('stopping the first side early makes the second side match it', () => {
+  const w = start(['copenhagen'])
+  startHold(w, w.current!, NOW)
+  stopHold(w, NOW + 21_000, 90, true)
+  expect(countSets(w).done).toBe(0)
+  startHold(w, w.current!, NOW + 30_000)
+  expect(w.hold).toMatchObject({ side: 2, endTime: NOW + 51_000 })
+  expireTimers(w, NOW + 51_000, 90)
   expect(w.entries[0]!.sets[0]).toMatchObject({ done: true, seconds: 21 })
 })
 

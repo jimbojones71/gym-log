@@ -6,6 +6,7 @@ import { Home } from './screens/Home'
 import { RoutineAdd, RoutineEdit } from './screens/RoutineEdit'
 import { Routines } from './screens/Routines'
 import { WorkoutAdd, WorkoutScreen } from './screens/Workout'
+import { useTimerAlerts } from './timers'
 
 function CurrentScreen() {
   const path = usePath()
@@ -25,8 +26,9 @@ function CurrentScreen() {
 
 /** Things that keep running whichever screen is open. */
 function Background() {
-  const { active } = useData()
+  const { active, settings } = useData()
   useWakeLock(active !== null)
+  useTimerAlerts(active, settings.sound)
   return null
 }
 
