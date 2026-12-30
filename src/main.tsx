@@ -5,6 +5,7 @@ import { startNextWorkout } from './db/activeWorkout'
 import { db } from './db/schema'
 import { seedOnFirstLaunch } from './db/seed'
 import './index.css'
+import { registerServiceWorker } from './pwa'
 import { atHome, openOnLaunch } from './router'
 
 async function boot() {
@@ -23,6 +24,8 @@ async function boot() {
   // installed, so keep asking until it says yes.
   if (!(await navigator.storage?.persisted?.())) void navigator.storage?.persist?.()
 }
+
+registerServiceWorker()
 
 const root = document.getElementById('root')!
 boot().then(
