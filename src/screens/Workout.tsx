@@ -288,7 +288,7 @@ function SetPanel({ active }: { active: ActiveWorkout }) {
         </div>
         <p className="truncate text-muted">
           {lastSet && entry.last
-            ? `Last time ${formatSet(lastSet, type)} (${formatDate(entry.last.date)})`
+            ? `Last time ${formatSet(lastSet, type, settings.unit)} (${formatDate(entry.last.date)})`
             : entry.last
               ? 'Extra set, not done last time'
               : 'First time'}

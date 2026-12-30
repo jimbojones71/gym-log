@@ -2,9 +2,11 @@ import { DataProvider, useData } from './data'
 import { useWakeLock } from './device/wakeLock'
 import { usePath } from './router'
 import { ExerciseEdit, Exercises } from './screens/Exercises'
+import { ExerciseHistory, History, WorkoutDetail } from './screens/History'
 import { Home } from './screens/Home'
 import { RoutineAdd, RoutineEdit } from './screens/RoutineEdit'
 import { Routines } from './screens/Routines'
+import { Settings } from './screens/Settings'
 import { WorkoutAdd, WorkoutScreen } from './screens/Workout'
 import { useTimerAlerts } from './timers'
 
@@ -18,7 +20,12 @@ function CurrentScreen() {
       if (sub === 'add') return <RoutineAdd key={path} id={id} />
       return id ? <RoutineEdit key={path} id={id} /> : <Routines key={path} />
     case 'exercises':
+      if (sub === 'history') return <ExerciseHistory key={path} id={id} />
       return id ? <ExerciseEdit key={path} id={id} /> : <Exercises key={path} />
+    case 'history':
+      return id ? <WorkoutDetail key={path} id={id} /> : <History key={path} />
+    case 'settings':
+      return <Settings key={path} />
     default:
       return <Home key={path} />
   }

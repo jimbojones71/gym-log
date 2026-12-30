@@ -1,7 +1,7 @@
 import { moveItem, tidySupersets } from '../logic/routines'
 import { DEFAULT_SETS } from './seed'
 import { db } from './schema'
-import type { Exercise, ExerciseType, Routine, RoutineItem, Settings } from './types'
+import type { Exercise, ExerciseType, Routine, RoutineItem, Settings, Workout } from './types'
 
 // Every change to stored data goes through a function here. Each one is a single
 // IndexedDB write or transaction, so quick taps can't overwrite each other and
@@ -102,4 +102,11 @@ export function deleteExercise(exercise: Exercise): Promise<Undo> {
         await db.routines.bulkPut(affected)
       })
   })
+}
+
+// --- History ----------------------------------------------------------------
+
+export async function deleteWorkout(workout: Workout): Promise<Undo> {
+  await db.workouts.delete(workout.id)
+  return () => db.workouts.put(workout)
 }

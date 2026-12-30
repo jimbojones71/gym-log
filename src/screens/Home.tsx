@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useData } from '../data'
 import { startWorkout } from '../db/activeWorkout'
 import type { ActiveWorkout, RestTimer } from '../db/types'
+import { backupIsDue } from '../logic/backup'
 import { formatClock, formatDate, formatDaysAgo, plural } from '../logic/format'
 import { lastDone, leastRecentFirst } from '../logic/routines'
 import { isOver, remainingSeconds } from '../logic/timer'
@@ -11,9 +12,10 @@ import { useNow } from '../timers'
 import { Button } from '../ui/controls'
 import { Screen } from '../ui/Screen'
 import { dismissToast } from '../ui/toast'
+import { runExport } from './runExport'
 
 export function Home() {
-  const { routines, workouts, exercises, active } = useData()
+  const { routines, workouts, exercises, active, settings } = useData()
   const sorted = leastRecentFirst(routines, workouts)
   const [chosenId, setChosenId] = useState<string | null>(null)
   const chosen = sorted.find((r) => r.id === chosenId) ?? sorted[0]
@@ -45,6 +47,18 @@ export function Home() {
         )
       }
     >
+      {backupIsDue(settings.lastBackupAt, workouts, Date.now()) && (
+        <div className="mb-3 flex items-center justify-between gap-3">
+          <p className="text-muted">
+            {settings.lastBackupAt
+              ? `Last backup ${formatDaysAgo(settings.lastBackupAt)}`
+              : 'Your log has never been backed up'}
+          </p>
+          <Button className="shrink-0" onClick={() => runExport('json', 'download')}>
+            Back up now
+          </Button>
+        </div>
+      )}
       <ul className="space-y-3">
         {sorted.map((routine) => {
           const last = lastDone(routine.id, workouts)

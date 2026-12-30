@@ -6,12 +6,13 @@ export const TYPE_LABELS: Record<ExerciseType, string> = {
   hold: 'Timed hold',
 }
 
-/** A set in one short line: "60 × 8", "BW × 8", "+10 × 8" or "30s". */
-export function formatSet(set: SetValues, type: ExerciseType): string {
+/** A set in one short line: "60 × 8", "60 kg × 8", "BW × 8", "+10 × 8" or "30s". */
+export function formatSet(set: SetValues, type: ExerciseType, unit?: string): string {
   if (type === 'hold') return `${set.seconds ?? '–'}s`
   const reps = set.reps ?? '–'
-  if (type === 'bodyweight') return `${set.weight ? `+${set.weight}` : 'BW'} × ${reps}`
-  return `${set.weight ?? '–'} × ${reps}`
+  if (type === 'bodyweight' && !set.weight) return `BW × ${reps}`
+  const weight = `${type === 'bodyweight' ? '+' : ''}${set.weight ?? '–'}`
+  return `${weight}${unit ? ` ${unit}` : ''} × ${reps}`
 }
 
 /** 95 -> "1:35". */
