@@ -1,0 +1,57 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-*: initial;
+  --color-black: #000;
+  --color-white: #fff;
+  --color-surface: #161616;
+  --color-raised: #2a2a2a;
+  --color-line: #3d3d3d;
+  --color-muted: #b8b8b8;
+  /* go: the one thing to tap next. rest: anything to do with a running clock. */
+  --color-go: #ffc933;
+  --color-rest: #5bb8ff;
+  --color-danger: #ff8a80;
+}
+
+@layer base {
+  html,
+  body {
+    height: 100%;
+    background: #000;
+    color: #fff;
+    /* No pull-to-refresh. */
+    overscroll-behavior-y: contain;
+  }
+
+  body {
+    font-family: system-ui, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  button,
+  input,
+  textarea,
+  label {
+    touch-action: manipulation;
+  }
+
+  button {
+    user-select: none;
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-white);
+    outline-offset: 2px;
+  }
+}
+
+@utility pb-safe {
+  padding-bottom: max(env(safe-area-inset-bottom), 0.75rem);
+}
+
+@utility pt-safe {
+  padding-top: env(safe-area-inset-top);
+}
