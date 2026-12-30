@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 const icon = (children: ReactNode) => (
   <svg
     viewBox="0 0 24 24"
-    className="size-6"
+    className="size-7"
     fill="none"
     stroke="currentColor"
     strokeWidth="2.25"

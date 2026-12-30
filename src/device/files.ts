@@ -11,17 +11,18 @@ export function downloadFile({ name, type, text }: ExportFile) {
 }
 
 /**
- * Opens Android's share sheet with the file attached. Chrome won't share .json
- * files, so those go out as .json.txt, which Import accepts just the same.
+ * Opens Android's share sheet with the file attached. Chrome doesn't allow
+ * sharing .json files, and canShare() doesn't say so, so backups always go out
+ * as .json.txt. Import accepts them just the same.
  * Returns false if you closed the sheet without sharing.
  */
 export async function shareFile({ name, type, text }: ExportFile): Promise<boolean> {
-  const candidates = [
-    new File([text], name, { type }),
-    new File([text], `${name}.txt`, { type: 'text/plain' }),
-  ]
-  const file = candidates.find((f) => navigator.canShare?.({ files: [f] }))
-  if (!file) throw new Error("This browser can't share files. Use Download instead.")
+  const file = name.endsWith('.json')
+    ? new File([text], `${name}.txt`, { type: 'text/plain' })
+    : new File([text], name, { type })
+  if (!navigator.canShare?.({ files: [file] })) {
+    throw new Error("This browser can't share files. Use Download instead.")
+  }
   try {
     await navigator.share({ files: [file] })
     return true

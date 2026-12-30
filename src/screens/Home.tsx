@@ -52,7 +52,7 @@ export function Home() {
           <p className="text-muted">
             {settings.lastBackupAt
               ? `Last backup ${formatDaysAgo(settings.lastBackupAt)}`
-              : 'Your log has never been backed up'}
+              : 'Never backed up'}
           </p>
           <Button className="shrink-0" onClick={() => runExport('json', 'download')}>
             Back up now

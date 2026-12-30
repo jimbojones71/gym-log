@@ -23,7 +23,13 @@ export default defineConfig({
       registerType: 'autoUpdate',
       injectRegister: false, // done in src/pwa.ts
       includeManifestIcons: false, // the pattern below already covers them
-      workbox: { globPatterns: ['**/*.{js,css,html,svg,png}'] },
+      workbox: {
+        globPatterns: ['**/*.{js,css,html,svg,png}'],
+        // Without these a new version would wait until every window is closed.
+        // The plugin only sets them itself when it also does the registering.
+        skipWaiting: true,
+        clientsClaim: true,
+      },
       manifest: {
         id: base,
         start_url: base,

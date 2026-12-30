@@ -80,7 +80,8 @@ export function HoldPanel({ active, hold }: { active: ActiveWorkout; hold: HoldT
       <div className="flex items-baseline justify-between gap-3">
         <h2 className="truncate text-xl font-bold">{name}</h2>
         <p className="shrink-0 text-lg font-semibold tabular-nums">
-          {perSide ? `Side ${hold.side === 1 && hold.endTime ? 1 : 2} of 2` : `Set ${found.index + 1} of ${found.entry.sets.length}`}
+          Set {found.index + 1}
+          {perSide ? `, side ${hold.side === 1 && hold.endTime ? 1 : 2} of 2` : ` of ${found.entry.sets.length}`}
         </p>
       </div>
       <p

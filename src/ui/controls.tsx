@@ -49,7 +49,7 @@ export function TextField({
     ...props,
     value: draft ?? value,
     className:
-      'block min-h-12 w-full rounded-xl border-2 border-line bg-surface px-4 py-2.5 text-lg placeholder:text-muted',
+      'block min-h-12 w-full rounded-xl border-2 border-line bg-surface px-4 py-2.5 text-lg outline-none placeholder:text-muted focus:border-white',
     onFocus: () => setDraft(value),
     onBlur: () => setDraft(null),
     onChange: (e: { currentTarget: { value: string } }) => {
@@ -58,7 +58,7 @@ export function TextField({
       if (text.trim() || !required) onSave(multiline ? text : text.trim())
     },
   }
-  return multiline ? <textarea rows={2} {...shared} /> : <input type="text" {...shared} />
+  return multiline ? <textarea rows={2} {...shared} className={`${shared.className} field-sizing-content resize-none`} /> : <input type="text" {...shared} />
 }
 
 function parseNumber(text: string): number | null {

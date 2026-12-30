@@ -80,7 +80,7 @@ export function ExercisePicker({
             aria-label="Search or type a new name"
             placeholder="Search or type a new name"
             autoComplete="off"
-            className="min-h-14 min-w-0 flex-1 rounded-xl border-2 border-line bg-surface px-4 text-lg placeholder:text-muted"
+            className="min-h-14 min-w-0 flex-1 rounded-xl border-2 border-line bg-surface px-4 text-lg outline-none placeholder:text-muted focus:border-white"
             value={search}
             onChange={(e) => setSearch(e.currentTarget.value)}
           />
