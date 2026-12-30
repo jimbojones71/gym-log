@@ -25,6 +25,8 @@ export default defineConfig({
       includeManifestIcons: false, // the pattern below already covers them
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png}'],
+        globIgnores: ['sw-routes.js'], // part of the service worker, not the app
+        importScripts: ['sw-routes.js'],
         // Without these a new version would wait until every window is closed.
         // The plugin only sets them itself when it also does the registering.
         skipWaiting: true,

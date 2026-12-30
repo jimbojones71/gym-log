@@ -111,6 +111,9 @@ export const SEED_ROUTINES: Routine[] = [
  * leaves the app empty instead of bringing the seed data back.
  */
 export async function seedOnFirstLaunch(db: GymDB): Promise<boolean> {
+  // Look before taking the write lock below: a write has to wait for every other
+  // open copy of the app to finish reading, which would hold up every launch.
+  if (await db.settings.get('settings')) return false
   return db.transaction('rw', db.settings, db.exercises, db.routines, async () => {
     if (await db.settings.get('settings')) return false
     await db.settings.add(DEFAULT_SETTINGS)
