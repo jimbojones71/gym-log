@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { expireActiveTimers } from './db/activeWorkout'
 import type { ActiveWorkout } from './db/types'
 import { alertTimerOver, unlockAudio } from './device/alert'
@@ -25,11 +25,19 @@ export function useNow(): number {
 
 /** Watches the rest and hold timers, and buzzes when one runs out. */
 export function useTimerAlerts(active: ActiveWorkout | null, sound: boolean) {
+  const latest = useRef(active)
+  useEffect(() => {
+    latest.current = active
+  }, [active])
+
   // Opening the app or coming back to it: anything that ended while it was away
-  // is settled quietly.
+  // is settled quietly. Never write here unless a timer really has run out. If
+  // Android freezes the app partway through a write, Chrome keeps the storage
+  // locked, and every later launch is stuck: https://crbug.com/598166729
   useEffect(() => {
     const settle = () => {
-      if (!document.hidden) void expireActiveTimers()
+      if (document.hidden || !latest.current) return
+      if (hasDueTimer(latest.current, Date.now())) void expireActiveTimers()
     }
     settle()
     document.addEventListener('visibilitychange', settle)
