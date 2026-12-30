@@ -1,5 +1,6 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import { App } from './App'
 import { db } from './db/schema'
 import { seedOnFirstLaunch } from './db/seed'
 import './index.css'
@@ -14,7 +15,7 @@ async function boot() {
 boot().then(() => {
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
-      <p className="p-4">Gym Log</p>
+      <App />
     </StrictMode>,
   )
 })
